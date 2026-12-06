@@ -10,8 +10,17 @@ allprojects {
 }
 
 rootProject.buildDir = '../build'
-subprojects {
-    project.buildDir = "${rootProject.buildDir}/${project.name}"
+subprojects { subproject ->
+    subproject.buildDir = "${rootProject.buildDir}/${subproject.name}"
+    subproject.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach { kotlinTask ->
+        def androidExt = subproject.extensions.findByName("android")
+        if (androidExt != null) {
+            def target = androidExt.compileOptions.targetCompatibility
+            if (target != null) {
+                kotlinTask.kotlinOptions.jvmTarget = target.toString()
+            }
+        }
+    }
 }
 subprojects {
     project.evaluationDependsOn(':app')
